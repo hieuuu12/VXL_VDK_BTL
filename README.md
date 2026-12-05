@@ -1,16 +1,16 @@
 # CO3009 – Hệ thống đèn giao thông 2 tuyến trên XNUCLEO-F103RB
 
 **Môn:** Vi xử lý – Vi điều khiển (CO3009) · **Giảng viên hướng dẫn:** TS. Lê Trọng Nhân
-**Lớp:** [L0x] · **Nhóm:** [XX] · **Học kỳ:** HK1, năm học 2026–2027
+**Lớp:** L01 · **Nhóm:** [XX] · **Học kỳ:** HK1, năm học 2026–2027
 **Bản nộp:** nhánh `main`, tag `v1.0-final`
 
 ## Thành viên
 
 | Họ tên | MSSV | GitHub | Phụ trách |
 | --- | --- | --- | --- |
-| Nguyễn Đức Hiếu | [MSSV] | [@hieuuu12](https://github.com/hieuuu12) | Scheduler O(1), biến dùng chung (`global`), máy trạng thái chuyển chế độ (`fsm_mode`), cấu hình `.ioc`, tích hợp `main.c` |
-| La Quốc Vinh | [MSSV] | [...] | Software timer, nút nhấn, module đèn và lớp an toàn, chế độ tự động (`fsm_automatic`), chế độ bằng tay (`fsm_manual`), test plan |
-| [Họ tên] | [MSSV] | [@thanhtu988](https://github.com/thanhtu988) | Bus I2C, LCD, DHT20, giao diện LCD (`display`), chế độ chỉnh thời gian (`fsm_tuning`) |
+| Nguyễn Đức Hiếu | 2410997 | [@hieuuu12](https://github.com/hieuuu12) | Scheduler O(1), biến dùng chung (`global`), máy trạng thái chuyển chế độ (`fsm_mode`), cấu hình `.ioc`, tích hợp `main.c` |
+| La Quốc Vinh | 2413963 | [@vinhla29](https://github.com/vinhla29) | Software timer, nút nhấn, module đèn và lớp an toàn, chế độ tự động (`fsm_automatic`), chế độ bằng tay (`fsm_manual`), test plan |
+| Đào Ngọc Thanh Tú | 2413841 | [@thanhtu988](https://github.com/thanhtu988) | Bus I2C, LCD, DHT20, giao diện LCD (`display`), chế độ chỉnh thời gian (`fsm_tuning`) |
 
 ## 1. Mô tả dự án
 
@@ -154,7 +154,7 @@ Dòng 2 hiện `T:--.-C H:--.-%` khi chưa đọc được DHT20.
 - Cắm hoặc rút module khi đã rút cáp USB. Nếu lỡ cắm khi mạch đang chạy, nhấn RESET.
 - Thời gian đã lưu nằm trong RAM: nhấn RESET thì quay về 5/3/2 s.
 
-Video demo: [link]
+Video demo: https://drive.google.com/file/d/1gFq_R_9GX2UwvB8K3fiPOY30rIaSRRGL/view?usp=drivesdk
 
 ## 6. Thiết kế tóm tắt
 
