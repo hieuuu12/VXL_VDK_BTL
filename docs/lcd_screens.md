@@ -8,7 +8,7 @@ LCD 16×2 HD44780 nối qua module I2C PCF8574, địa chỉ mặc định 0x27 
 
 | Chế độ | Dòng 1 | Dòng 2 (trang 0) | Dòng 2 (trang 1 – nút USER) |
 |---|---|---|---|
-| INIT (2 s) | `STARTING...` | `T:28.5C H:65.2%` | – |
+| Khởi động (trước khi scheduler chạy) | `STARTING...` | `T:--.-C H:--.-%` | – |
 | AUTO | `AUTO 1:R07 2:G05` | `T:28.5C H:65.2%` | `SET R05 G03 Y02` |
 | MANUAL | `MAN R1 - G2` | `T:28.5C H:65.2%` | `SET R05 G03 Y02` |
 | TUNING | `TUNE >RED  : 05s` | `R05 G03 Y02 *` | – |
@@ -30,7 +30,7 @@ Nếu có thông báo mới trong lúc thông báo cũ còn hiện, one-shot cũ
 
 ## 3. Đếm ngược ở AUTO (mục 2.3 của kế hoạch)
 
-`phase = ceil(timer_remaining_ms(TMR_PHASE) / 1000)`
+`phase = ceil(timer_remaining_ms(TIMER_AUTO_PHASE) / 1000)`
 
 | Tuyến này | Tuyến kia | Số hiện |
 |---|---|---|

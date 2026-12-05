@@ -59,10 +59,10 @@ Trong `display.c` đang có một bản `__attribute__((weak))` trả về 0, đ
 
 ## 5. B – `button.c`
 
-`fsm_tuning` gọi `button_pressed(BTN_3) || button_held(BTN_3)` (B4 tương tự), nên cần đúng như hợp đồng:
+`fsm_tuning` gọi `button_is_pressed(BTN_3) || button_is_repeat(BTN_3)` (B4 tương tự), nên cần đúng như hợp đồng:
 
-- `button_pressed()` trả về 1 đúng một lần cho mỗi lần nhấn.
-- `button_held()` trả về 1 một lần ở mốc giữ 1 s, rồi một lần sau mỗi 200 ms (mỗi lần trả 1 là xoá cờ).
+- `button_is_pressed()` trả về 1 đúng một lần cho mỗi lần nhấn.
+- `button_is_repeat()` trả về 1 một lần ở mốc giữ 1 s, rồi một lần sau mỗi 200 ms (mỗi lần trả 1 là xoá cờ).
 
 ## 6. Kiểm tra
 

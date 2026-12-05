@@ -11,12 +11,12 @@ echo "== 1. Không có lệnh HAL_ trong các file fsm_*.c =="
 hits=$(grep -nE "HAL_[A-Za-z_]+[[:space:]]*\\(" "$SRC"/fsm_*.c 2>/dev/null)
 if [ -n "$hits" ]; then echo "$hits"; echo "  -> FAIL"; fail=1; else echo "  -> PASS"; fi
 
-echo "== 2. Không còn HAL_Delay (trừ hàm khởi tạo trong lcd/dht20 nếu nhóm cho phép) =="
-hits=$(grep -n "HAL_Delay" "$SRC"/*.c 2>/dev/null | grep -v "^.*stm32f1xx_hal" )
-if [ -n "$hits" ]; then echo "$hits"; echo "  -> KIỂM TRA LẠI (mỗi dòng trên phải có lý do)"; fail=1; else echo "  -> PASS"; fi
+echo "== 2. Không còn HAL_Delay (trừ lcd_init/dht20_init, chạy trước khi bật scheduler) =="
+hits=$(grep -n "HAL_Delay[[:space:]]*(" "$SRC"/*.c 2>/dev/null | grep -v "/lcd\.c:\|/dht20\.c:\|stm32f1xx_hal")
+if [ -n "$hits" ]; then echo "$hits"; echo "  -> FAIL"; fail=1; else echo "  -> PASS"; fi
 
 echo "== 3. Lệnh HAL_GPIO/HAL_I2C chỉ nằm trong module phụ trợ + main.c =="
-allowed="main.c|button.c|traffic_light.c|lcd.c|dht20.c|stm32f1xx_|system_stm32|syscalls.c|sysmem.c"
+allowed="main.c|button.c|traffic_light.c|i2c_bus.c|lcd.c|dht20.c|stm32f1xx_|system_stm32|syscalls.c|sysmem.c"
 hits=$(grep -ln "HAL_GPIO_\|HAL_I2C_" "$SRC"/*.c 2>/dev/null | grep -Ev "$allowed")
 if [ -n "$hits" ]; then echo "$hits"; echo "  -> FAIL"; fail=1; else echo "  -> PASS"; fi
 

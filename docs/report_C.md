@@ -11,10 +11,10 @@ subtitle: "Nháp v1 – ghép vào Template_Report_BTL_CO3009.docx (A ghép bả
 
 | STT | Chức năng | Mô tả | Thao tác / Nút nhấn |
 |---|---|---|---|
-| 1 | Chế độ tự động | Hai tuyến luân phiên theo chu trình ĐỎ–ĐỎ → Đỏ1–Xanh2 → Đỏ1–Vàng2 → Xanh1–Đỏ2 → Vàng1–Đỏ2, thời gian lấy từ `g_time_red/green/amber`. LCD đếm ngược từng tuyến. | Mặc định sau khởi động (ĐỎ–ĐỎ 2 s rồi vào AUTO) |
+| 1 | Chế độ tự động | Hai tuyến luân phiên theo chu trình ĐỎ–ĐỎ → Đỏ1–Xanh2 → Đỏ1–Vàng2 → Xanh1–Đỏ2 → Vàng1–Đỏ2, thời gian lấy từ `g_time_red/green/amber`. LCD đếm ngược từng tuyến. | Mặc định sau khởi động (ĐỎ–ĐỎ 1 s rồi vào AUTO) |
 | 2 | Chế độ bằng tay | Giữ pha đang chạy; mỗi lần nhấn chuyển sang pha kế tiếp theo đúng chuỗi an toàn, khoá 1 s để chống bấm dồn. | B1 từ AUTO; B2 = pha kế |
-| 3 | Chế độ chỉnh thời gian | Hai tuyến nháy Vàng. Chọn đèn Đỏ/Xanh/Vàng, tăng/giảm 1 s (giữ nút để chạy nhanh 5 lần/s), chỉnh trên bản tạm, Lưu có kiểm tra ràng buộc TĐ = TX + TV. | B1 từ MANUAL; B2 chọn; B3/B4 ±1 s; USER Lưu |
-| 4 | Hiển thị nhiệt độ, độ ẩm | Đọc DHT20 mỗi 2 s, không chặn (trigger → chờ 80 ms bằng one-shot → đọc 7 byte có CRC). LCD dòng 2: `T:28.5C H:65.2%`; mất cảm biến quá 6 s hiện `--.-`. | Tự động ở INIT/AUTO/MANUAL |
+| 3 | Chế độ chỉnh thời gian | Hai tuyến nháy Đỏ 1 Hz. Chọn đèn Đỏ/Xanh/Vàng, tăng/giảm 1 s (giữ nút để chạy nhanh 5 lần/s), chỉnh trên bản tạm, Lưu có kiểm tra ràng buộc TĐ = TX + TV. | B1 từ MANUAL; B2 chọn; B3/B4 ±1 s; USER Lưu |
+| 4 | Hiển thị nhiệt độ, độ ẩm | Đọc DHT20 mỗi 2 s, không chặn (trigger → chờ 80 ms bằng one-shot → đọc 7 byte có CRC). LCD dòng 2: `T:28.5C H:65.2%`; mất cảm biến quá 6 s hiện `--.-`. | Tự động ở AUTO/MANUAL |
 | 5 | Mở rộng: trang cấu hình + báo lỗi an toàn | Nút USER ở AUTO/MANUAL đổi dòng 2 giữa T/H và giờ đang áp dụng (`SET R05 G03 Y02`). Khi lớp bảo vệ 2 ép ĐỎ–ĐỎ, dòng 1 hiện `SAFETY ERR`. | USER (AUTO, MANUAL) |
 
 ## 1.3 Sơ đồ khối hệ thống
@@ -32,7 +32,7 @@ Hệ thống chia 4 lớp, lớp trên chỉ dùng lớp dưới thông qua các
 
 ## 2.1 Tổng quan các chế độ hoạt động
 
-**Khởi động (cấp nguồn/reset):** vào INIT, cả hai tuyến ĐỎ trong 2 s, nạp giờ mặc định Đỏ 5 s – Xanh 3 s – Vàng 2 s. LCD hiện `STARTING...`, dòng 2 hiện nhiệt độ/độ ẩm ngay khi có số liệu. Hết 2 s (one-shot `init_done`), hệ thống vào AUTO.
+**Khởi động (cấp nguồn/reset):** trong lúc khởi tạo (trước khi bật scheduler), LCD hiện `STARTING...`. Sau đó `fsm_mode_init()` nạp giờ mặc định Đỏ 5 s – Xanh 3 s – Vàng 2 s và vào AUTO ngay. AUTO luôn bắt đầu bằng ĐỎ–ĐỎ 1 s rồi mới sang Đỏ1–Xanh2.
 
 | Nút nhấn | Chế độ tự động | Chế độ bằng tay | Chế độ chỉnh thời gian |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Màn hình LCD 16×2 theo chế độ:
 
 | Chế độ | Dòng 1 | Dòng 2 |
 |---|---|---|
-| INIT | `STARTING...` | `T:28.5C H:65.2%` |
+| Khởi động | `STARTING...` | `T:--.-C H:--.-%` |
 | AUTO | `AUTO 1:R07 2:G05` | `T:28.5C H:65.2%` hoặc `SET R05 G03 Y02` |
 | MANUAL | `MAN R1 - G2` | `T:28.5C H:65.2%` hoặc `SET R05 G03 Y02` |
 | TUNING | `TUNE >RED  : 05s` | `R05 G03 Y02 *` (dấu `*`: chưa Lưu) |
@@ -58,15 +58,15 @@ Màn hình LCD 16×2 theo chế độ:
 
 Sự kiện: nhấn B1 khi đang ở MANUAL. `fsm_mode` thực hiện hành động exit của MANUAL và entry của TUNING ngay trong lần chạy đó (một tick 10 ms).
 
-1. **Đèn hai tuyến ngay sau khi chuyển:** cả hai tuyến chuyển sang Vàng nhấp nháy 1 Hz (Vàng–Vàng 0,5 s rồi Tắt–Tắt 0,5 s). Từ lúc vào TUNING đến lúc rời đi, không tuyến nào có Xanh. Vì vậy dù trước đó đang ở pha nào (kể cả R1G2), người dùng chỉnh giờ trong khi giao lộ ở trạng thái "cảnh báo", không cấp quyền đi cho tuyến nào.
+1. **Đèn hai tuyến ngay sau khi chuyển:** cả hai tuyến chuyển sang Đỏ nhấp nháy 1 Hz (ĐỎ–ĐỎ 0,5 s rồi TẮT–TẮT 0,5 s). Từ lúc vào TUNING đến lúc rời đi, không tuyến nào có Xanh. Vì vậy dù trước đó đang ở pha nào (kể cả R1G2), người dùng chỉnh giờ trong khi giao lộ ở trạng thái "cảnh báo", không cấp quyền đi cho tuyến nào.
 2. **Timer và task trong scheduler:**
-   - Thêm task `blink_amber` bằng `SCH_Add_Task(blink_amber, 0, 50)` (chu kỳ 500 ms) và lưu lại TaskID để xoá khi ra. Scheduler giữ nguyên TaskID khi thêm lại task tuần hoàn, nhờ vậy `SCH_Delete_Task(id)` lúc thoát luôn xoá đúng task.
-   - Không dùng timer pha `TMR_PHASE` và timer khoá `TMR_MANUAL_LOCK` nữa: chế độ TUNING không chuyển trạng thái theo thời gian.
+   - Thêm task `blink_red` bằng `SCH_Add_Task(blink_red, 50, 50)` (chu kỳ 500 ms) và lưu lại TaskID để xoá khi ra. Scheduler giữ nguyên TaskID khi thêm lại task tuần hoàn, nhờ vậy `SCH_Delete_Task(id)` lúc thoát luôn xoá đúng task.
+   - Không dùng timer pha `TIMER_AUTO_PHASE` và timer khoá `TIMER_MANUAL_LOCK` nữa: chế độ TUNING không chuyển trạng thái theo thời gian.
    - Gọi `button_clear_all()` để lần nhấn còn sót của MANUAL không "rò" sang TUNING (ví dụ lần nhấn B2 cuối cùng bị hiểu thành "chọn đèn").
    - Các task `display_update`, `lcd_flush`, `dht20_trigger` vẫn chạy bình thường.
 3. **Biến đếm thời gian:** `fsm_tuning_enter()` sao chép `g_time_red/green/amber` (giờ đang áp dụng) ra bản tạm `s_tmp[3]` và đặt trạng thái về `TUNE_RED`. Mọi thao tác B3/B4 chỉ sửa bản tạm. `g_time_*` chỉ thay đổi khi người dùng nhấn Lưu và bản tạm hợp lệ.
 4. **LCD:** dòng 1 đổi từ `MAN R1 - G2` sang `TUNE >RED  : 05s` (đèn đang chọn và giá trị của nó). Dòng 2 hiện cả ba giá trị `R05 G03 Y02`. Thông báo cũ (nếu có) bị xoá bằng `display_clear_message()`. LCD chỉ gửi các ký tự thực sự thay đổi, nên màn hình mới hiện sau ≤ 40 ms.
-5. **An toàn (không bao giờ có 2 tuyến cùng Xanh):** trong TUNING chỉ dùng hai cặp Vàng–Vàng và Tắt–Tắt, cả hai đều nằm trong danh sách trắng của lớp bảo vệ 1. Mọi lệnh ghi đèn vẫn đi qua `traffic_set_pair()` (lớp bảo vệ 2), nên kể cả khi FSM có lỗi, một cặp có Xanh–Xanh vẫn bị ép về ĐỎ–ĐỎ. Lối ra duy nhất là về AUTO qua ĐỎ–ĐỎ 1 s (mục 2.3.3), nên chuyển từ Vàng nhấp nháy sang Xanh không bao giờ đi tắt qua một pha không an toàn.
+5. **An toàn (không bao giờ có 2 tuyến cùng Xanh):** trong TUNING chỉ dùng hai cặp ĐỎ–ĐỎ và TẮT–TẮT, cả hai đều được `traffic_is_safe()` chấp nhận. Không dùng Vàng–Vàng vì cặp này bị lớp bảo vệ coi là lỗi. Mọi lệnh ghi đèn vẫn đi qua `traffic_set_pair()` (lớp bảo vệ 2), nên kể cả khi FSM có lỗi, một cặp có Xanh–Xanh vẫn bị ép về ĐỎ–ĐỎ. Lối ra duy nhất là về AUTO qua ĐỎ–ĐỎ 1 s (mục 2.3.3), nên chuyển từ Đỏ nhấp nháy sang Xanh không bao giờ đi tắt qua một pha không an toàn.
 
 ### 2.3.3 Từ chế độ chỉnh thời gian về chế độ tự động
 
@@ -89,10 +89,10 @@ Người dùng chỉ sửa trên bản tạm. Khi nhấn Lưu, `fsm_tuning_valid
 **b) Năm câu hỏi trọng tâm khi nhấn B1 ở TUNING**
 
 1. **Đèn hai tuyến:** ĐỎ–ĐỎ trong 1 s ("all-red clearance"), rồi vào pha đầu R1G2 với giờ mới.
-2. **Timer và task:** `SCH_Delete_Task(blink_id)` xoá task nháy Vàng; thêm one-shot 1 s để kết thúc pha ĐỎ–ĐỎ; `timer_set(TMR_PHASE, …)` khởi tạo lại timer pha theo `g_time_*` mới; gọi `button_clear_all()`.
+2. **Timer và task:** gọi `button_clear_all()`; `SCH_Delete_Task(blink_id)` xoá task nháy Đỏ; `fsm_auto_enter()` đọc `g_time_*` mới, xuất ĐỎ–ĐỎ và đặt `TIMER_AUTO_PHASE` 1 s; hết 1 s thì sang Đỏ1–Xanh2 với giờ mới.
 3. **Biến thời gian:** `fsm_tuning_exit()` bỏ bản tạm. Nếu chưa Lưu, giờ đang áp dụng không đổi. Lần vào TUNING sau sẽ sao chép lại từ `g_time_*`. Không có bước "áp dụng" riêng, vì Lưu đã ghi thẳng vào `g_time_*` sau khi kiểm tra hợp lệ.
 4. **LCD:** thông báo đang hiện (nếu có) bị xoá; dòng 1 chuyển sang `AUTO 1:R01 2:R01` trong pha ĐỎ–ĐỎ, rồi `AUTO 1:R05 2:G03` (đếm ngược theo giờ mới); dòng 2 về `T:… H:…`.
-5. **An toàn:** đi từ Vàng nhấp nháy sang Xanh luôn phải qua 1 s ĐỎ–ĐỎ. Chu trình mới dùng giờ đã qua kiểm tra TĐ = TX + TV, nên ở mọi thời điểm, tuyến đang Xanh/Vàng có tuyến kia Đỏ. Lớp bảo vệ 2 vẫn chặn ở tầng driver.
+5. **An toàn:** đi từ Đỏ nhấp nháy sang Xanh luôn phải qua 1 s ĐỎ–ĐỎ. Chu trình mới dùng giờ đã qua kiểm tra TĐ = TX + TV, nên ở mọi thời điểm, tuyến đang Xanh/Vàng có tuyến kia Đỏ. Lớp bảo vệ 2 vẫn chặn ở tầng driver.
 
 # 3. Hiện thực dự án
 
@@ -161,17 +161,17 @@ Task của phần C trong scheduler (tick 10 ms):
 
 ![Hình 3.3: Máy trạng thái chế độ chỉnh thời gian](img/fsm_tuning.png){width=12cm}
 
-Trạng thái của `fsm_tuning` là đèn đang được chọn để chỉnh. Trong mọi trạng thái, hai tuyến đều Vàng nhấp nháy do task `blink_amber` của `fsm_mode` điều khiển.
+Trạng thái của `fsm_tuning` là đèn đang được chọn để chỉnh. Trong mọi trạng thái, hai tuyến đều Đỏ nhấp nháy do task `blink_red` của `fsm_mode` điều khiển.
 
 | Trạng thái | Tuyến 1 | Tuyến 2 | Sự kiện | Hành động | Trạng thái kế |
 |---|---|---|---|---|---|
-| (vào) | Vàng nháy | Vàng nháy | B1 từ MANUAL | `fsm_tuning_enter()`: chép `g_time_*` ra bản tạm | TUNE_RED |
-| TUNE_RED | Vàng nháy | Vàng nháy | B2 | – | TUNE_GREEN |
-| TUNE_GREEN | Vàng nháy | Vàng nháy | B2 | – | TUNE_AMBER |
-| TUNE_AMBER | Vàng nháy | Vàng nháy | B2 | – | TUNE_RED |
-| bất kỳ | Vàng nháy | Vàng nháy | B3 / giữ B3 | bản tạm[đang chọn] + 1, kẹp ≤ 99 | giữ nguyên |
-| bất kỳ | Vàng nháy | Vàng nháy | B4 / giữ B4 | bản tạm[đang chọn] − 1, kẹp ≥ 0 | giữ nguyên |
-| bất kỳ | Vàng nháy | Vàng nháy | USER | kiểm tra hợp lệ → `SAVED` hoặc `ERR` (2 s) | giữ nguyên |
+| (vào) | Đỏ nháy | Đỏ nháy | B1 từ MANUAL | `fsm_tuning_enter()`: chép `g_time_*` ra bản tạm | TUNE_RED |
+| TUNE_RED | Đỏ nháy | Đỏ nháy | B2 | – | TUNE_GREEN |
+| TUNE_GREEN | Đỏ nháy | Đỏ nháy | B2 | – | TUNE_AMBER |
+| TUNE_AMBER | Đỏ nháy | Đỏ nháy | B2 | – | TUNE_RED |
+| bất kỳ | Đỏ nháy | Đỏ nháy | B3 / giữ B3 | bản tạm[đang chọn] + 1, kẹp ≤ 99 | giữ nguyên |
+| bất kỳ | Đỏ nháy | Đỏ nháy | B4 / giữ B4 | bản tạm[đang chọn] − 1, kẹp ≥ 0 | giữ nguyên |
+| bất kỳ | Đỏ nháy | Đỏ nháy | USER | kiểm tra hợp lệ → `SAVED` hoặc `ERR` (2 s) | giữ nguyên |
 | bất kỳ | ĐỎ–ĐỎ 1 s | ĐỎ–ĐỎ 1 s | B1 | `fsm_tuning_exit()`, `fsm_mode` về AUTO | (AUTO) |
 
 ## 3.5 Hiện thực máy trạng thái – phần `fsm_tuning`
@@ -184,15 +184,15 @@ void fsm_tuning_run(void)
     switch (s_state) {
     case TUNE_RED:
         handle_edit(TUNE_RED);                 /* B3/B4: +/-1 s, USER: Luu */
-        if (button_pressed(BTN_2)) { s_state = TUNE_GREEN; refresh_display(); }
+        if (button_is_pressed(BTN_2)) { s_state = TUNE_GREEN; refresh_display(); }
         break;
     case TUNE_GREEN:
         handle_edit(TUNE_GREEN);
-        if (button_pressed(BTN_2)) { s_state = TUNE_AMBER; refresh_display(); }
+        if (button_is_pressed(BTN_2)) { s_state = TUNE_AMBER; refresh_display(); }
         break;
     case TUNE_AMBER:
         handle_edit(TUNE_AMBER);
-        if (button_pressed(BTN_2)) { s_state = TUNE_RED;   refresh_display(); }
+        if (button_is_pressed(BTN_2)) { s_state = TUNE_RED;   refresh_display(); }
         break;
     default:                                   /* trang thai la => ve trang thai an toan */
         s_state = TUNE_RED; refresh_display();
@@ -209,7 +209,7 @@ tune_result_t fsm_tuning_validate(uint8_t red, uint8_t green, uint8_t amber)
 }
 ```
 
-Nhấn giữ được xử lý bằng `button_pressed(BTN_3) || button_held(BTN_3)`. Module button của B trả `button_held()` = 1 ở mốc giữ 1 s và sau đó mỗi 200 ms, nên FSM không cần tự đếm thời gian.
+Nhấn giữ được xử lý bằng `button_is_pressed(BTN_3) || button_is_repeat(BTN_3)`. Module button của B trả `button_is_repeat()` = 1 ở mốc giữ 1 s và sau đó mỗi 200 ms, nên FSM không cần tự đếm thời gian.
 
 **Quy ước đặt tên trong phần C:** tên file viết thường, nối bằng gạch dưới (`fsm_tuning.c`); tên hàm theo dạng `<module>_<hành_động>()` (`dht20_trigger`, `lcd_print_line`); enum có tiền tố module (`TUNE_RED`, `DHT20_ST_OK`); hằng số viết hoa (`TUNE_VALUE_MAX`, `LCD_FLUSH_MAX_CHARS`); biến `static` của module có tiền tố `s_`, biến toàn cục có tiền tố `g_`. Chú thích trong code viết không dấu để tránh lỗi mã hoá trong STM32CubeIDE.
 

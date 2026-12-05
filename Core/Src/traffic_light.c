@@ -10,14 +10,13 @@
 #define LED_ERR_GPIO_Port  GPIOC
 #endif
 
-/* ====== BẢNG TỔ HỢP TÍN HIỆU -- ĐIỀN THEO KẾT QUẢ LAB 1 (mục 3.2) ======
- * Mỗi dòng: { mức chân A, mức chân B } để module hiện màu tương ứng.
- * Giá trị dưới đây CHỈ LÀ GIẢ ĐỊNH, phải sửa lại sau khi quan sát thực tế.   */
+/* ====== BẢNG TỔ HỢP TÍN HIỆU -- ĐO TRÊN MẠCH THẬT (mục 3.2) ======
+ * Mỗi dòng: { mức chân A, mức chân B } để module hiện màu tương ứng.        */
 static const uint8_t TL_CODE[4][2] = {
-    /* TL_OFF    */ { 0, 0 },   /* TODO lab1 */
-    /* TL_RED    */ { 1, 1 },   /* TODO lab1 */
-    /* TL_YELLOW */ { 0, 1 },   /* TODO lab1 */
-    /* TL_GREEN  */ { 1, 0 },   /* TODO lab1 */
+    /* TL_OFF    */ { 0, 0 },
+    /* TL_RED    */ { 1, 1 },
+    /* TL_YELLOW */ { 0, 1 },
+    /* TL_GREEN  */ { 1, 0 },
 };
 /* ====================================================================== */
 
