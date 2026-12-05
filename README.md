@@ -1,7 +1,7 @@
 # CO3009 – Hệ thống đèn giao thông 2 tuyến trên XNUCLEO-F103RB
 
 **Môn:** Vi xử lý – Vi điều khiển (CO3009) · **Giảng viên hướng dẫn:** TS. Lê Trọng Nhân
-**Lớp:** L01 · **Nhóm:** [XX] · **Học kỳ:** HK1, năm học 2026–2027
+**Lớp:** L01 · **Nhóm:** 2410997_2413963_2413841 · **Học kỳ:** HK1, năm học 2026–2027
 **Bản nộp:** nhánh `main`, tag `v1.0-final`
 
 ## Thành viên
