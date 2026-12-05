@@ -16,8 +16,8 @@
 static const uint8_t TL_CODE[4][2] = {
     /* TL_OFF    */ { 0, 0 },   /* TODO lab1 */
     /* TL_RED    */ { 1, 1 },   /* TODO lab1 */
-    /* TL_YELLOW */ { 1, 0 },   /* TODO lab1 */
-    /* TL_GREEN  */ { 0, 1 },   /* TODO lab1 */
+    /* TL_YELLOW */ { 0, 1 },   /* TODO lab1 */
+    /* TL_GREEN  */ { 1, 0 },   /* TODO lab1 */
 };
 /* ====================================================================== */
 
