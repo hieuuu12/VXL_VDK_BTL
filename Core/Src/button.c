@@ -23,7 +23,7 @@ typedef struct {
 } button_hw_t;
 
 static const button_hw_t BTN_HW[BUTTON_COUNT] = {
-    { BTN_1_GPIO_Port, BTN_1_Pin, GPIO_PIN_RESET },  /* TODO lab1: nhấn = 0 hay 1? */
+    { BTN_1_GPIO_Port, BTN_1_Pin, GPIO_PIN_RESET },
     { BTN_2_GPIO_Port, BTN_2_Pin, GPIO_PIN_RESET },
     { BTN_3_GPIO_Port, BTN_3_Pin, GPIO_PIN_RESET },
     { BTN_4_GPIO_Port, BTN_4_Pin, GPIO_PIN_RESET },

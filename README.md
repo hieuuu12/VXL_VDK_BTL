@@ -32,7 +32,7 @@ LCD 16x2 hiển thị trạng thái đèn và nhiệt độ, độ ẩm đọc t
 | Đèn tuyến 2 | D5, D6 | PB4, PB10 | Output Push-Pull | `TL2_A`, `TL2_B` |
 | Nút 1, nút 2 | D7, D8 | PA8, PA9 | Input, Pull-up | `BTN_1`, `BTN_2` |
 | Nút 3, nút 4 | D9, D10 | PC7, PB6 | Input, Pull-up | `BTN_3`, `BTN_4` |
-| Nút USER | – | PC13 | Input | `B1` |
+| Nút USER | – | PC13 | Input | `BTN_USER` |
 | LED heartbeat | – | PA5 | Output Push-Pull | `LED_HB` |
 | LED báo lỗi an toàn | – | PC9 | Output Push-Pull | `LED_ERR` |
 | LCD (PCF8574) + DHT20 | Khe I2C (màu đỏ) | PB8 = SCL, PB9 = SDA | I2C1 remap, 100 kHz | – |
